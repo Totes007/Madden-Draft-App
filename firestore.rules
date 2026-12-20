@@ -1,0 +1,156 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection draftClasses (ID: cls_*) -> fields:
+//   ownerId: string (required, immutable, <= 128),
+//   name: string (required, 1..100),
+//   season: string (required, <= 60),
+//   status: string (required, 'scouting' | 'draft_day' | 'completed'),
+//   prospects: list (required, <= 450),
+//   teamNeeds: list (required, <= 25),
+//   myPicks: list (required, <= 40),
+//   alerts: list (required, <= 20),
+//   settings: map (required, exact 7 formula keys with bounded sub-maps),
+//   createdAt: string (required, immutable, 1..40),
+//   updatedAt: string (required, 1..40)
+// - Collection sharedBoards (ID: shr_*) -> fields:
+//   ownerId: string (required, immutable, <= 128),
+//   sourceClassId: string (required, immutable, 1..128),
+//   ownerDisplayName: string (required, <= 80),
+//   isPublic: bool (required),
+//   name: string (required, 1..100),
+//   season: string (required, <= 60),
+//   prospects: list (required, <= 450),
+//   teamNeeds: list (required, <= 25),
+//   settings: map (required, exact 7 formula keys with bounded sub-maps),
+//   createdAt: string (required, immutable, 1..40),
+//   updatedAt: string (required, 1..40)
+//
+// Access Matrix:
+// - draftClasses/{classId} -> get/list: owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner (request.resource.data.ownerId == request.auth.uid) + isValidDraftClass;
+//   update: owner only + immutable ownerId/createdAt + isValidDraftClass;
+//   delete: owner only.
+// - sharedBoards/{shareId} -> get: anyone if resource.data.isPublic == true, or owner;
+//   list: owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner + isValidSharedBoard;
+//   update: owner only + immutable ownerId/sourceClassId/createdAt + isValidSharedBoard;
+//   delete: owner only.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string && val.size() >= 10 && val.size() <= 40;
+    }
+
+    function isValidSettings(s) {
+      return s is map
+        && hasRequiredFields(s, ['awrBoost', 'eliteStart', 'eliteLinear', 'eliteAccel', 'tierCutoffs', 'posBonuses', 'skillWeights'])
+        && hasOnlyAllowedFields(s, ['awrBoost', 'eliteStart', 'eliteLinear', 'eliteAccel', 'tierCutoffs', 'posBonuses', 'skillWeights'])
+        && s.awrBoost is number && s.awrBoost >= 0 && s.awrBoost <= 10
+        && s.eliteStart is number && s.eliteStart >= 50 && s.eliteStart <= 99
+        && s.eliteLinear is number && s.eliteLinear >= 0 && s.eliteLinear <= 100
+        && s.eliteAccel is number && s.eliteAccel >= 0 && s.eliteAccel <= 20
+        && s.tierCutoffs is map
+        && hasRequiredFields(s.tierCutoffs, ['elite', 'starter', 'sleeperMinGrade', 'sleeperRounds'])
+        && hasOnlyAllowedFields(s.tierCutoffs, ['elite', 'starter', 'sleeperMinGrade', 'sleeperRounds'])
+        && s.tierCutoffs.elite is number && s.tierCutoffs.elite >= 50 && s.tierCutoffs.elite <= 100
+        && s.tierCutoffs.starter is number && s.tierCutoffs.starter >= 40 && s.tierCutoffs.starter <= 100
+        && s.tierCutoffs.sleeperMinGrade is number && s.tierCutoffs.sleeperMinGrade >= 0 && s.tierCutoffs.sleeperMinGrade <= 100
+        && s.tierCutoffs.sleeperRounds is list && s.tierCutoffs.sleeperRounds.size() <= 7
+        && s.posBonuses is map && s.posBonuses.keys().size() <= 25
+        && s.skillWeights is map && s.skillWeights.keys().size() <= 25;
+    }
+
+    function isValidDraftClass(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'name', 'season', 'status', 'prospects',
+          'teamNeeds', 'myPicks', 'alerts', 'settings', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'name', 'season', 'status', 'prospects',
+          'teamNeeds', 'myPicks', 'alerts', 'settings', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.season is string && data.season.size() <= 60
+        && data.status is string && data.status in ['scouting', 'draft_day', 'completed']
+        && data.prospects is list && data.prospects.size() <= 450
+        && data.teamNeeds is list && data.teamNeeds.size() <= 25
+        && data.myPicks is list && data.myPicks.size() <= 40
+        && data.alerts is list && data.alerts.size() <= 20
+        && isValidSettings(data.settings)
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidSharedBoard(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'sourceClassId', 'ownerDisplayName', 'isPublic',
+          'name', 'season', 'prospects', 'teamNeeds', 'settings', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'sourceClassId', 'ownerDisplayName', 'isPublic',
+          'name', 'season', 'prospects', 'teamNeeds', 'settings', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.sourceClassId is string && data.sourceClassId.size() > 0 && data.sourceClassId.size() <= 128
+        && data.ownerDisplayName is string && data.ownerDisplayName.size() <= 80
+        && data.isPublic is bool
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.season is string && data.season.size() <= 60
+        && data.prospects is list && data.prospects.size() <= 450
+        && data.teamNeeds is list && data.teamNeeds.size() <= 25
+        && isValidSettings(data.settings)
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    match /draftClasses/{classId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidDraftClass(request.resource.data);
+      allow update: if isOwner(resource.data.ownerId)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidDraftClass(request.resource.data);
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    match /sharedBoards/{shareId} {
+      allow get: if resource.data.isPublic == true || isOwner(resource.data.ownerId);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSharedBoard(request.resource.data);
+      allow update: if isOwner(resource.data.ownerId)
+        && areImmutableFieldsUnchanged(['ownerId', 'sourceClassId', 'createdAt'])
+        && isValidSharedBoard(request.resource.data);
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "DraftClass": {
+      "title": "Draft Class",
+      "description": "A user-owned Madden 27 scouting draft class including prospects, custom formula settings, team needs, draft picks, alerts, and post-draft review metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the draft class",
+          "maxLength": 100
+        },
+        "season": {
+          "type": "string",
+          "description": "Franchise season label",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status: scouting, draft_day, or completed",
+          "pattern": "^(scouting|draft_day|completed)$"
+        },
+        "prospects": {
+          "type": "array",
+          "description": "Scouted prospect records in this draft class (up to 450)"
+        },
+        "teamNeeds": {
+          "type": "array",
+          "description": "Roster gap priorities by position (up to 25)"
+        },
+        "myPicks": {
+          "type": "array",
+          "description": "User's draft picks for this class (up to 40)"
+        },
+        "alerts": {
+          "type": "array",
+          "description": "Draft Day alert rules (up to 20)"
+        },
+        "settings": {
+          "type": "object",
+          "description": "Scoring formula settings, elite curve parameters, tier thresholds, and optional weight overrides"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp",
+          "maxLength": 40
+        }
+      },
+      "required": ["ownerId", "name", "season", "status", "prospects", "teamNeeds", "myPicks", "alerts", "settings", "createdAt", "updatedAt"]
+    },
+    "SharedBoard": {
+      "title": "Shared Board Snapshot",
+      "description": "A read-only public snapshot of a user's scouting board published to share with league mates via direct link.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the board publisher",
+          "maxLength": 128
+        },
+        "sourceClassId": {
+          "type": "string",
+          "description": "ID of the originating draftClasses document",
+          "maxLength": 128
+        },
+        "ownerDisplayName": {
+          "type": "string",
+          "description": "Publisher display name shown on the shared view",
+          "maxLength": 80
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this snapshot is readable via direct share URL"
+        },
+        "name": {
+          "type": "string",
+          "description": "Draft class display name",
+          "maxLength": 100
+        },
+        "season": {
+          "type": "string",
+          "description": "Franchise season label",
+          "maxLength": 60
+        },
+        "prospects": {
+          "type": "array",
+          "description": "Snapshot of scouted prospects (up to 450)"
+        },
+        "teamNeeds": {
+          "type": "array",
+          "description": "Snapshot of team needs (up to 25)"
+        },
+        "settings": {
+          "type": "object",
+          "description": "Scoring formula settings used for this board"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 publish timestamp",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp",
+          "maxLength": 40
+        }
+      },
+      "required": ["ownerId", "sourceClassId", "ownerDisplayName", "isPublic", "name", "season", "prospects", "teamNeeds", "settings", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/draftClasses/{classId}": {
+      "schema": "DraftClass",
+      "description": "Private user-owned scouting draft classes and history"
+    },
+    "/sharedBoards/{shareId}": {
+      "schema": "SharedBoard",
+      "description": "Read-only shareable snapshots of scouting boards accessible by direct link"
+    }
+  }
+}

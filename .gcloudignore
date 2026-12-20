@@ -1,0 +1,9 @@
+.git/
+.gitignore
+.env
+.env.*
+*.log
+MaddenDraftData.zip
+Madden 27 Draft Class Analysis.xlsx
+M27 Scouting Sheet Final.xlsx
+HANDOFF.md
