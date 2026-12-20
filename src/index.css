@@ -809,27 +809,101 @@ button {
 /* Grid Layouts */
 .two-col-layout {
   display: grid;
-  grid-template-columns: 1fr 370px;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 18px;
+  align-items: start;
+}
+
+.needs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
   gap: 18px;
   align-items: start;
 }
 
 .pos-layout {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 230px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
 
+.two-col-layout > *,
+.needs-layout > *,
+.pos-layout > *,
+.insights-grid > * {
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+}
+
 .insights-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 18px;
+}
+
+.needs-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+  gap: 8px;
+}
+
+.need-targets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
+}
+
+.sleeper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 14px;
+}
+
+.add-pick-grid {
+  display: grid;
+  grid-template-columns: 90px 90px minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.insight-bar-row {
+  display: grid;
+  grid-template-columns: 64px 52px minmax(0, 1fr) 105px 115px;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-draft-row {
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.pos-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -837,6 +911,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .field label {
@@ -850,7 +925,7 @@ button {
 /* Alert cards */
 .alerts-ribbon {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -866,6 +941,7 @@ button {
   gap: 4px;
   cursor: pointer;
   transition: background 0.15s ease;
+  min-width: 0;
 }
 
 .alert-tile:hover {
@@ -909,6 +985,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 /* Position Sidebar */
@@ -963,21 +1040,210 @@ button {
 }
 
 /* Responsive */
+.app-shell {
+  overflow-x: clip;
+}
+
+.nav-inner,
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.drawer {
+  height: 100dvh;
+}
+
 @media (max-width: 1080px) {
   .two-col-layout,
+  .needs-layout,
   .pos-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pos-group-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 6px;
+  }
+
+  .pos-btn {
+    padding: 7px 9px;
+    border-color: var(--border-subtle);
+    background: var(--bg-elevated);
+    font-size: 12px;
   }
 }
 
 @media (max-width: 680px) {
   .main-container {
-    padding: 12px;
+    padding: 12px 10px;
   }
+
   .topbar-inner {
     padding: 10px 12px;
+    gap: 10px;
   }
+
+  .brand-title {
+    font-size: 19px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+  }
+
+  .topbar-controls {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .class-select {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .topbar-controls .btn {
+    flex: 1 1 auto;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .nav-inner {
+    padding: 0 8px;
+    gap: 2px;
+  }
+
+  .nav-tab {
+    padding: 10px 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    padding: 11px 12px;
+  }
+
+  .kpi-value {
+    font-size: 21px;
+  }
+
+  .panel-header {
+    padding: 12px 13px;
+  }
+
+  .panel-body {
+    padding: 12px 13px;
+  }
+
+  .panel-title {
+    font-size: 17px;
+  }
+
+  .filter-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .search-box {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .filter-bar .select,
+  .filter-bar .btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 130px;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+  }
+
+  .board-table th,
+  .board-table td {
+    padding: 8px 8px;
+    font-size: 12px;
+  }
+
+  .needs-pos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .add-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .add-pick-grid button[type='submit'] {
+    grid-column: span 2;
+  }
+
+  .insight-bar-row {
+    grid-template-columns: 58px 46px minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: 10px 10px;
+    background: var(--bg-elevated);
+    border-radius: 9px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .insight-bar-row .insight-track {
+    grid-column: 1 / -1;
+    order: 5;
+    margin-top: 2px;
+  }
+
+  .post-draft-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .bar-row {
-    grid-template-columns: 60px 1fr 40px 58px;
+    grid-template-columns: 56px minmax(0, 1fr) 36px 56px;
+    gap: 7px;
+  }
+
+  .breakdown-row {
+    grid-template-columns: 104px minmax(0, 1fr) 48px;
+    gap: 8px;
+  }
+
+  .drawer-header {
+    padding: 14px 16px;
+  }
+
+  .drawer-body {
+    padding: 14px 16px;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .modal {
+    max-height: 94dvh;
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 14px;
+  }
+
+  .status-banner {
+    padding: 10px 12px;
+    font-size: 12px;
   }
 }
+

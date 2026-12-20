@@ -149,20 +149,12 @@ export const ClassInsightsView: React.FC<ClassInsightsViewProps> = ({ prospects 
                       ? '#ef4444'
                       : '#64748b';
               return (
-                <div
-                  key={g.pos}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '64px 52px 1fr 105px 115px',
-                    alignItems: 'center',
-                    gap: 12,
-                  }}
-                >
+                <div key={g.pos} className="insight-bar-row">
                   <span className="pos-pill">{g.pos}</span>
                   <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {g.count} ply
                   </span>
-                  <div style={{ position: 'relative', height: 16, background: 'rgba(255,255,255,0.06)', borderRadius: 6 }}>
+                  <div className="insight-track" style={{ position: 'relative', height: 16, background: 'rgba(255,255,255,0.06)', borderRadius: 6 }}>
                     {g.count > 0 && (
                       <div
                         style={{

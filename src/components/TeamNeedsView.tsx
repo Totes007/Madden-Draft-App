@@ -123,7 +123,7 @@ export const TeamNeedsView: React.FC<TeamNeedsViewProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Top 2-Column Layout: Roster Needs Grid + My Draft Picks */}
-      <div className="two-col-layout" style={{ gridTemplateColumns: 'minmax(0, 1.35fr) minmax(340px, 1fr)' }}>
+      <div className="needs-layout">
         {/* Left: Interactive Team Needs Matrix */}
         <div className="panel">
           <div className="panel-header">
@@ -158,7 +158,7 @@ export const TeamNeedsView: React.FC<TeamNeedsViewProps> = ({
                 >
                   {group.label}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 8 }}>
+                <div className="needs-pos-grid">
                   {group.positions.map((pos) => {
                     const activeNeed = needMap.get(pos);
                     const prio = activeNeed?.priority ?? 'None';
@@ -340,7 +340,7 @@ export const TeamNeedsView: React.FC<TeamNeedsViewProps> = ({
                 <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)' }}>
                   Add Pick (Including Traded Picks)
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '90px 90px 1fr auto', gap: 6 }}>
+                <div className="add-pick-grid">
                   <select
                     className="select"
                     value={newPickRound}
@@ -451,7 +451,7 @@ export const TeamNeedsView: React.FC<TeamNeedsViewProps> = ({
             <h2 className="panel-title">Top Available Prospects Matching Your Needs</h2>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Click any player to inspect their full scouting card</span>
           </div>
-          <div className="panel-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 14 }}>
+          <div className="panel-body need-targets-grid">
             {targetsByNeed.map(({ need, matches }) => (
               <div
                 key={need.pos}

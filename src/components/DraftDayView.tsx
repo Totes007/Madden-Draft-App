@@ -353,7 +353,7 @@ export const DraftDayView: React.FC<DraftDayViewProps> = ({
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <input
                   className="input"
-                  style={{ width: 200 }}
+                  style={{ flex: '1 1 160px', minWidth: 0, maxWidth: 240 }}
                   placeholder="Quick search player..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}

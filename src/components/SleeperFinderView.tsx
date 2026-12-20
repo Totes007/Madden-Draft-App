@@ -67,7 +67,7 @@ export const SleeperFinderView: React.FC<SleeperFinderViewProps> = ({
             No sleepers match these filters. You can adjust Sleeper cutoffs in the History & Formula Lab tab.
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: 14 }}>
+          <div className="sleeper-grid">
             {sleepers.map((p) => {
               const isNeed = needSet.has(p.pos);
               return (

@@ -151,19 +151,7 @@ export const HistoryLabView: React.FC<HistoryLabViewProps> = ({
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {myDrafted.map((p) => (
-                  <div
-                    key={p.id}
-                    style={{
-                      padding: 10,
-                      borderRadius: 8,
-                      background: 'var(--bg-elevated)',
-                      border: '1px solid var(--border-subtle)',
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 90px 1fr',
-                      gap: 10,
-                      alignItems: 'center',
-                    }}
-                  >
+                  <div key={p.id} className="post-draft-row">
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 13 }}>
                         {p.name} <span className="pos-pill" style={{ marginLeft: 4 }}>{p.pos}</span>

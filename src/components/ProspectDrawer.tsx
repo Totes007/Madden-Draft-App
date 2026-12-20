@@ -239,7 +239,7 @@ export const ProspectDrawer: React.FC<ProspectDrawerProps> = ({
                 const isNeg = row.pts < 0;
                 const width = Math.min(100, Math.max(4, Math.abs(row.pts) / row.max * 100));
                 return (
-                  <div key={row.label} style={{ display: 'grid', gridTemplateColumns: '128px 1fr 64px', alignItems: 'center', gap: 10, marginBottom: 7 }}>
+                  <div key={row.label} className="breakdown-row">
                     <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{row.label}</span>
                     <div className="bar-track">
                       <div className="bar-fill" style={{ width: `${width}%`, background: isNeg ? '#ef4444' : row.color }} />

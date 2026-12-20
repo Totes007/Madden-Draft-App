@@ -88,25 +88,27 @@ export const PositionBoardsView: React.FC<PositionBoardsViewProps> = ({
             <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: 4, paddingLeft: 6 }}>
               {group.label}
             </div>
-            {group.positions.map((pos) => {
-              const info = countByPos[pos];
-              const isNeed = teamNeeds.some((n) => n.pos === pos);
-              return (
-                <button
-                  key={pos}
-                  className={`pos-btn ${selectedPos === pos ? 'active' : ''}`}
-                  onClick={() => setSelectedPos(pos)}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span className="mono">{pos}</span>
-                    {isNeed && <span style={{ width: 6, height: 6, borderRadius: 99, background: '#f59e0b' }} title="Team Need" />}
-                  </span>
-                  <span className="mono" style={{ fontSize: 11, opacity: 0.8 }}>
-                    {info?.total ?? 0}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="pos-group-list">
+              {group.positions.map((pos) => {
+                const info = countByPos[pos];
+                const isNeed = teamNeeds.some((n) => n.pos === pos);
+                return (
+                  <button
+                    key={pos}
+                    className={`pos-btn ${selectedPos === pos ? 'active' : ''}`}
+                    onClick={() => setSelectedPos(pos)}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span className="mono">{pos}</span>
+                      {isNeed && <span style={{ width: 6, height: 6, borderRadius: 99, background: '#f59e0b' }} title="Team Need" />}
+                    </span>
+                    <span className="mono" style={{ fontSize: 11, opacity: 0.8 }}>
+                      {info?.total ?? 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ))}
       </aside>
