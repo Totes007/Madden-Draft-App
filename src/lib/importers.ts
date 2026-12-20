@@ -335,11 +335,15 @@ export async function importCareerDraftBinary(
     const age = bytes[base + 0x164a];
     const heightIn = bytes[base + 0x164b];
     const weight = bytes[base + 0x164c] + 160;
-    const projRank = view.getUint16(base + 0x1652, true);
+    const pickInRound = view.getUint16(base + 0x1652, true);
     const projRoundNum = bytes[base + 0x1654];
+    const overallProjPick =
+      projRoundNum >= 1 && projRoundNum <= 7
+        ? (projRoundNum - 1) * 32 + pickInRound
+        : 224 + pickInRound;
 
     const round: ProjectedRound =
-      projRank <= 5
+      projRoundNum === 1 && pickInRound <= 5
         ? 'TOP 5'
         : projRoundNum === 1
           ? '1'
@@ -382,7 +386,7 @@ export async function importCareerDraftBinary(
       heightIn,
       weight,
       round,
-      projRank,
+      projRank: overallProjPick,
       accTier: ratingToTier(pos, 'ACC', acc),
       agiTier: ratingToTier(pos, 'AGI', agi),
       codTier: ratingToTier(pos, 'COD', cod),
