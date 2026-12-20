@@ -13,6 +13,7 @@ import {
   Save,
   Share2,
   Sparkles,
+  Target,
   Upload,
 } from 'lucide-react';
 import sampleClassJson from './data/sampleClass.json';
@@ -43,6 +44,7 @@ import {
 } from './lib/firebase';
 import { BigBoardView } from './components/BigBoardView';
 import { PositionBoardsView } from './components/PositionBoardsView';
+import { TeamNeedsView } from './components/TeamNeedsView';
 import { DraftDayView } from './components/DraftDayView';
 import { SleeperFinderView } from './components/SleeperFinderView';
 import { ClassInsightsView } from './components/ClassInsightsView';
@@ -553,6 +555,13 @@ export default function App() {
               <Layers size={15} /> Position Boards
             </button>
             <button
+              id="nav-team-needs"
+              className={`nav-tab ${activeTab === 'team-needs' ? 'active' : ''}`}
+              onClick={() => setActiveTab('team-needs')}
+            >
+              <Target size={15} /> Team Needs &amp; Picks <span className="nav-count">{displayNeeds.length}</span>
+            </button>
+            <button
               id="nav-draft-day"
               className={`nav-tab ${activeTab === 'draft-day' ? 'active' : ''}`}
               onClick={() => setActiveTab('draft-day')}
@@ -640,6 +649,7 @@ export default function App() {
             onSetDraftStatus={(id, st) => handleSetDraftStatus(id, st)}
             onOpenAddModal={() => setModalMode({ open: true, tab: 'scout', editing: null })}
             onOpenImportModal={() => setModalMode({ open: true, tab: 'import', editing: null })}
+            onOpenTeamNeeds={() => setActiveTab('team-needs')}
           />
         )}
 
@@ -651,6 +661,18 @@ export default function App() {
             readOnly={readOnly}
             onSelectProspect={(p) => setSelectedProspectId(p.id)}
             onSetDraftStatus={(id, st) => handleSetDraftStatus(id, st)}
+          />
+        )}
+
+        {activeTab === 'team-needs' && (
+          <TeamNeedsView
+            prospects={displayProspects}
+            teamNeeds={displayNeeds}
+            myPicks={activeClass.myPicks}
+            readOnly={readOnly}
+            onSelectProspect={(p) => setSelectedProspectId(p.id)}
+            onUpdateNeeds={(teamNeeds) => updateWorkingClass((prev) => ({ ...prev, teamNeeds }))}
+            onUpdatePicks={(myPicks) => updateWorkingClass((prev) => ({ ...prev, myPicks }))}
           />
         )}
 

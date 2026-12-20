@@ -26,6 +26,7 @@ interface BigBoardViewProps {
   onSetDraftStatus: (id: string, status: DraftStatus) => void;
   onOpenAddModal: () => void;
   onOpenImportModal: () => void;
+  onOpenTeamNeeds: () => void;
 }
 
 type SortKey = 'rank' | 'grade' | 'pos' | 'age' | 'forty' | 'bench' | 'round' | 'valueDelta';
@@ -49,6 +50,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
   onSetDraftStatus,
   onOpenAddModal,
   onOpenImportModal,
+  onOpenTeamNeeds,
 }) => {
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState<Position | 'ALL'>('ALL');
@@ -147,6 +149,9 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
           </h2>
           {!readOnly && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button id="bigboard-team-needs-btn" className="btn btn-amber btn-sm" onClick={onOpenTeamNeeds}>
+                <Target size={14} /> Set Needs &amp; Picks ({teamNeeds.length})
+              </button>
               <button id="bigboard-add-prospect-btn" className="btn btn-primary btn-sm" onClick={onOpenAddModal}>
                 <Plus size={15} /> Scout Prospect
               </button>

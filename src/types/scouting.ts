@@ -217,6 +217,7 @@ export interface SharedBoardDoc {
 export type ActiveTab =
   | 'big-board'
   | 'position-boards'
+  | 'team-needs'
   | 'draft-day'
   | 'sleepers'
   | 'insights'
