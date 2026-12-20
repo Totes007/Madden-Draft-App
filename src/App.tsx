@@ -626,7 +626,7 @@ export default function App() {
           <div className="status-banner info">
             <div>
               <strong>Calibration Test Class Loaded ({activeClass.name})</strong> — Inspect how prospects split into{' '}
-              <strong>Elite (90+)</strong>, <strong>Starter (78–89)</strong>, <strong>Depth</strong>, and{' '}
+              <strong>Elite (89+)</strong>, <strong>Starter (75–88)</strong>, <strong>Depth (&lt;75)</strong>, and{' '}
               <strong>Sleepers (after Rd 3)</strong>, tune thresholds in <em>History & Formula Lab</em>, or drop in your own Excel sheet.
             </div>
             <div style={{ display: 'flex', gap: 8 }}>

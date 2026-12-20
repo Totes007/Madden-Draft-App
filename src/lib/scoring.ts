@@ -255,8 +255,8 @@ export function createDefaultSettings(): FormulaSettings {
     eliteLinear: 15,
     eliteAccel: 1,
     tierCutoffs: {
-      elite: 90,
-      starter: 78,
+      elite: 89,
+      starter: 75,
       sleeperMinGrade: 68,
       sleeperRounds: ['3-4', 'DAY 3', 'UND'],
     },
@@ -552,17 +552,10 @@ export function scoreProspectList(
     const eliteMin = settings.tierCutoffs.elite;
     const starterMin = settings.tierCutoffs.starter;
 
-    // Tier rules matching Adam's preferences:
-    // Elite >= 90, Starter >= 78 (or high physicals + A/B AWR just below starter cutoff)
-    const hasHighPhysicals =
-      breakdown.eliteCurveBonusPts >= 45 ||
-      [prospect.spdTier, prospect.accTier, prospect.strTier].filter((t) => t === 'Elite' || t === 'Great').length >= 2;
-    const hasHighAwr = prospect.skills?.[0] === 'A' || prospect.skills?.[0] === 'B';
-
     let tier: ProspectTier = 'Depth';
     if (grade >= eliteMin) {
       tier = 'Elite';
-    } else if (grade >= starterMin || (grade >= starterMin - 3 && hasHighPhysicals && hasHighAwr)) {
+    } else if (grade >= starterMin) {
       tier = 'Starter';
     }
 
