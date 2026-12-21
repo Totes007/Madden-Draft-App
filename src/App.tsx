@@ -4,6 +4,7 @@ import {
   Archive,
   BarChart3,
   ExternalLink,
+  FolderPlus,
   Layers,
   ListOrdered,
   LogIn,
@@ -52,6 +53,7 @@ import { HistoryLabView } from './components/HistoryLabView';
 import { ProspectDrawer } from './components/ProspectDrawer';
 import { ScoutImportModal } from './components/ScoutImportModal';
 import { ShareModal } from './components/ShareModal';
+import { NewClassModal } from './components/NewClassModal';
 
 function buildInitialSampleClass(): DraftClassDoc {
   const now = new Date().toISOString();
@@ -126,6 +128,7 @@ export default function App() {
     editing: null,
   });
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [newClassModalOpen, setNewClassModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [shareMetaMap, setShareMetaMap] = useState<Record<string, { id: string; createdAt: string }>>({});
   const [publishingShare, setPublishingShare] = useState(false);
@@ -352,6 +355,43 @@ export default function App() {
     }
   };
 
+  const handleCreateNewClass = async (opts: {
+    name: string;
+    season: string;
+    keepSettings: boolean;
+    keepNeedsAndPicks: boolean;
+  }) => {
+    const now = new Date().toISOString();
+    const newCls: DraftClassDoc = {
+      id: `cls_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      ownerId: user?.uid ?? '',
+      name: opts.name.slice(0, 100),
+      season: opts.season.slice(0, 60),
+      status: 'scouting',
+      prospects: [],
+      teamNeeds: opts.keepNeedsAndPicks ? activeClass.teamNeeds : [],
+      myPicks: opts.keepNeedsAndPicks
+        ? activeClass.myPicks.map((pk) => ({ ...pk, prospectId: null }))
+        : [],
+      alerts: [],
+      settings: opts.keepSettings ? activeClass.settings : createDefaultSettings(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    setActiveClass(newCls);
+    setSelectedProspectId(null);
+    setActiveTab('big-board');
+    if (user) {
+      await persistClass(newCls, false);
+    } else {
+      setHasUnsavedChanges(true);
+      setBanner({
+        kind: 'info',
+        text: `Started blank draft class "${newCls.name}". Click Save Class to sign in and sync your scouts across devices.`,
+      });
+    }
+  };
+
   const handleDeleteClass = async (classId: string) => {
     try {
       await deleteDraftClassDoc(classId);
@@ -477,6 +517,14 @@ export default function App() {
                     <option value="sample_normal_01">M27 Sample Class — Normal #01 (Test)</option>
                   )}
                 </select>
+
+                <button
+                  id="header-new-class-btn"
+                  className="btn btn-sm"
+                  onClick={() => setNewClassModalOpen(true)}
+                >
+                  <FolderPlus size={14} /> New Class
+                </button>
 
                 <button
                   id="header-import-btn"
@@ -629,9 +677,9 @@ export default function App() {
               <strong>Elite (89+)</strong>, <strong>Starter (75–88)</strong>, <strong>Depth (&lt;75)</strong>, and{' '}
               <strong>Sleepers (after Rd 3)</strong>, tune thresholds in <em>History & Formula Lab</em>, or drop in your own Excel sheet.
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-primary btn-xs" onClick={() => setModalMode({ open: true, tab: 'scout', editing: null })}>
-                <Plus size={12} /> Add Prospect
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary btn-xs" onClick={() => setNewClassModalOpen(true)}>
+                <FolderPlus size={12} /> Start Blank Class
               </button>
               <button className="btn btn-xs" onClick={() => setModalMode({ open: true, tab: 'import', editing: null })}>
                 <Upload size={12} /> Import Your Sheet
@@ -775,6 +823,14 @@ export default function App() {
           onClose={() => setShareModalOpen(false)}
           onPublish={handlePublishShare}
           onRevoke={handleRevokeShare}
+        />
+      )}
+
+      {newClassModalOpen && !readOnly && (
+        <NewClassModal
+          defaultKeepNeeds={activeClass.id !== 'sample_normal_01'}
+          onClose={() => setNewClassModalOpen(false)}
+          onCreate={handleCreateNewClass}
         />
       )}
     </div>

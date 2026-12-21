@@ -270,8 +270,32 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={readOnly ? 11 : 12} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
-                    No prospects match your current filters.
+                  <td colSpan={readOnly ? 11 : 12} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+                    {prospects.length === 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                        <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
+                          Your draft board is empty and ready to scout!
+                        </div>
+                        <div style={{ fontSize: 13, maxWidth: 460, whiteSpace: 'normal' }}>
+                          Add prospects one by one as you scout in Madden, set your Team Needs &amp; Picks, or drop in a filled Excel sheet.
+                        </div>
+                        {!readOnly && (
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 }}>
+                            <button className="btn btn-primary btn-sm" onClick={onOpenAddModal}>
+                              <Plus size={14} /> Scout First Prospect
+                            </button>
+                            <button className="btn btn-amber btn-sm" onClick={onOpenTeamNeeds}>
+                              <Target size={14} /> Set Team Needs &amp; Picks
+                            </button>
+                            <button className="btn btn-sm" onClick={onOpenImportModal}>
+                              <Upload size={14} /> Import Excel Sheet
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      'No prospects match your current filters.'
+                    )}
                   </td>
                 </tr>
               ) : (
