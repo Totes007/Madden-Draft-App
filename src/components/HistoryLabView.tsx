@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Archive,
   CheckCircle2,
@@ -9,11 +9,16 @@ import {
 import type {
   DraftClassDoc,
   FormulaSettings,
+  PhysicalWeightProfile,
   Position,
   ProjectedRound,
   ScoredProspect,
 } from '../types/scouting';
-import { ALL_POSITIONS, createDefaultSettings } from '../lib/scoring';
+import {
+  ALL_POSITIONS,
+  createDefaultSettings,
+  DEFAULT_PHYSICAL_WEIGHTS,
+} from '../lib/scoring';
 
 interface HistoryLabViewProps {
   savedClasses: DraftClassDoc[];
@@ -46,7 +51,32 @@ export const HistoryLabView: React.FC<HistoryLabViewProps> = ({
   onUpdatePostDraft,
   onSaveAsNewClass,
 }) => {
+  const [editPhysPos, setEditPhysPos] = useState<Position>('CB');
   const myDrafted = prospects.filter((p) => p.drafted === 'Me');
+
+  const activePhysRow: PhysicalWeightProfile =
+    settings.physicalWeights?.[editPhysPos] ?? DEFAULT_PHYSICAL_WEIGHTS[editPhysPos];
+  const activePhysRowTotal =
+    activePhysRow.SPD +
+    activePhysRow.ACC +
+    activePhysRow.AGI +
+    activePhysRow.COD +
+    activePhysRow.JMP +
+    activePhysRow.STR +
+    (editPhysPos === 'QB' ? activePhysRow.THP : 0);
+
+  const updatePhysicalWeight = (
+    pos: Position,
+    attr: keyof PhysicalWeightProfile,
+    val: number
+  ) => {
+    const baseMap = settings.physicalWeights
+      ? { ...settings.physicalWeights }
+      : JSON.parse(JSON.stringify(DEFAULT_PHYSICAL_WEIGHTS));
+    const curRow = baseMap[pos] ?? DEFAULT_PHYSICAL_WEIGHTS[pos];
+    baseMap[pos] = { ...curRow, [attr]: Math.max(0, Math.min(4, Number.isFinite(val) ? val : 0)) };
+    onUpdateSettings({ ...settings, physicalWeights: baseMap });
+  };
 
   const toggleSleeperRound = (rd: ProjectedRound) => {
     const cur = settings.tierCutoffs.sleeperRounds;
@@ -348,6 +378,73 @@ export const HistoryLabView: React.FC<HistoryLabViewProps> = ({
                 />
               </div>
             </div>
+          </div>
+
+          {/* Position-Weighted Physicals Toggle & Editor */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+              <h3 className="display-font" style={{ margin: 0, fontSize: 15, color: 'var(--text-secondary)' }}>
+                Per-Position Physical Weights (SPD / ACC / AGI / COD / JMP / STR{editPhysPos === 'QB' ? ' / THP' : ''})
+              </h3>
+              <div className="draft-toggle">
+                <button
+                  type="button"
+                  disabled={readOnly}
+                  className={settings.usePositionPhysicalWeights !== false ? 'active-mine' : ''}
+                  onClick={() => onUpdateSettings({ ...settings, usePositionPhysicalWeights: true })}
+                >
+                  Position-Weighted
+                </button>
+                <button
+                  type="button"
+                  disabled={readOnly}
+                  className={settings.usePositionPhysicalWeights === false ? 'active-avail' : ''}
+                  onClick={() => onUpdateSettings({ ...settings, usePositionPhysicalWeights: false })}
+                >
+                  Uniform (Original Sheet)
+                </button>
+              </div>
+            </div>
+
+            {settings.usePositionPhysicalWeights !== false && (
+              <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Edit Position:</label>
+                  <select
+                    className="select"
+                    value={editPhysPos}
+                    onChange={(e) => setEditPhysPos(e.target.value as Position)}
+                  >
+                    {ALL_POSITIONS.map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                  <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    Row total: {activePhysRowTotal.toFixed(2)} (target 6.00)
+                  </span>
+                </div>
+                <div className="form-grid">
+                  {(editPhysPos === 'QB'
+                    ? (['THP', 'SPD', 'ACC', 'AGI', 'COD', 'JMP', 'STR'] as const)
+                    : (['SPD', 'ACC', 'AGI', 'COD', 'JMP', 'STR'] as const)
+                  ).map((attr) => (
+                    <div key={attr} className="field">
+                      <label>{attr} Weight</label>
+                      <input
+                        className="input mono"
+                        type="number"
+                        step={0.05}
+                        min={0}
+                        max={4}
+                        disabled={readOnly}
+                        value={activePhysRow[attr]}
+                        onChange={(e) => updatePhysicalWeight(editPhysPos, attr, Number(e.target.value))}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Positional Value Bonuses */}

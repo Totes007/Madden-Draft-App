@@ -110,23 +110,38 @@ export interface ScoreBreakdown {
   summaryLine: string;
 }
 
+export interface PhysicalWeightProfile {
+  SPD: number;
+  ACC: number;
+  AGI: number;
+  COD: number;
+  JMP: number;
+  STR: number;
+  THP: number;
+}
+
 export interface HistoricalComp {
   name: string;
   classTag: string;
   pos: Position;
   age: number;
   height: string;
+  heightIn: number;
   weight: number;
   round: ProjectedRound;
   spd: number;
   acc: number;
   agi: number;
+  cod: number;
+  jmp: number;
   str: number;
+  thp: number;
   forty: number;
   bench: number;
   skills: SkillLetter[];
   grade: number;
   trueOvr: number;
+  source?: 'M27 Research' | 'Your Franchise';
   similarity?: number;
 }
 
@@ -151,6 +166,7 @@ export interface FormulaSettings {
   eliteStart: number;
   eliteLinear: number;
   eliteAccel: number;
+  usePositionPhysicalWeights?: boolean;
   tierCutoffs: {
     elite: number;
     starter: number;
@@ -159,6 +175,7 @@ export interface FormulaSettings {
   };
   posBonuses: Record<Position, number>;
   skillWeights: Record<Position, SkillWeightEntry[]>;
+  physicalWeights?: Record<Position, PhysicalWeightProfile>;
 }
 
 export interface TeamNeed {

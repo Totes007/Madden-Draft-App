@@ -7,7 +7,12 @@ import type {
   ScoredProspect,
   TeamNeed,
 } from '../types/scouting';
-import { DEFAULT_SKILL_WEIGHTS, getBenchmarks, POSITION_GROUPS } from '../lib/scoring';
+import {
+  DEFAULT_SKILL_WEIGHTS,
+  getBenchmarks,
+  getEffectivePhysicalWeights,
+  POSITION_GROUPS,
+} from '../lib/scoring';
 
 interface PositionBoardsViewProps {
   prospects: ScoredProspect[];
@@ -155,34 +160,71 @@ export const PositionBoardsView: React.FC<PositionBoardsViewProps> = ({
         </div>
 
         {/* Position-specific grading weights strip */}
-        <div style={{ padding: '12px 18px', borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.015)' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 8 }}>
-            {selectedPos} Weighted Skill Grading Profile (M27 OVR-Regressed Weights)
+        <div style={{ padding: '12px 18px', borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.015)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6 }}>
+              {selectedPos} Physical Weights ({settings.usePositionPhysicalWeights === false ? 'Uniform 1.0×' : 'Franchise-Smart'})
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {(selectedPos === 'QB'
+                ? (['THP', 'SPD', 'ACC', 'AGI', 'COD', 'JMP', 'STR'] as const)
+                : (['SPD', 'ACC', 'AGI', 'COD', 'JMP', 'STR'] as const)
+              ).map((attr) => {
+                const pw = getEffectivePhysicalWeights(selectedPos, settings);
+                const val = pw[attr];
+                return (
+                  <div
+                    key={attr}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '3px 9px',
+                      borderRadius: 6,
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-subtle)',
+                      fontSize: 12,
+                    }}
+                  >
+                    <span style={{ fontWeight: 700 }}>{attr}</span>
+                    <span className="mono" style={{ color: val >= 1.4 ? '#34d399' : val >= 0.7 ? '#7dd3fc' : 'var(--text-muted)' }}>
+                      {val}×
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {weights.map((w, idx) => {
-              const eff = idx === 0 ? Number((w.weight * settings.awrBoost).toFixed(2)) : w.weight;
-              return (
-                <div
-                  key={w.attr}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '4px 10px',
-                    borderRadius: 6,
-                    background: 'var(--bg-elevated)',
-                    border: '1px solid var(--border-subtle)',
-                    fontSize: 12,
-                  }}
-                >
-                  <span style={{ fontWeight: 700 }}>{w.attr}</span>
-                  <span className="mono" style={{ color: eff >= 1.3 ? '#34d399' : eff >= 0.9 ? '#7dd3fc' : 'var(--text-muted)' }}>
-                    {eff}×
-                  </span>
-                </div>
-              );
-            })}
+
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6 }}>
+              {selectedPos} Weighted Skill Profile (M27 OVR-Regressed)
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {weights.map((w, idx) => {
+                const eff = idx === 0 ? Number((w.weight * settings.awrBoost).toFixed(2)) : w.weight;
+                return (
+                  <div
+                    key={w.attr}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '3px 9px',
+                      borderRadius: 6,
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-subtle)',
+                      fontSize: 12,
+                    }}
+                  >
+                    <span style={{ fontWeight: 700 }}>{w.attr}</span>
+                    <span className="mono" style={{ color: eff >= 1.3 ? '#34d399' : eff >= 0.9 ? '#7dd3fc' : 'var(--text-muted)' }}>
+                      {eff}×
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 

@@ -1,7 +1,9 @@
 import type {
+  DraftClassDoc,
   FormulaSettings,
   HistoricalComp,
   PhysicalTier,
+  PhysicalWeightProfile,
   Position,
   ProjectedRound,
   Prospect,
@@ -248,12 +250,57 @@ export const DEFAULT_SKILL_WEIGHTS: Record<Position, SkillWeightEntry[]> = {
   ],
 };
 
+export const DEFAULT_PHYSICAL_WEIGHTS: Record<Position, PhysicalWeightProfile> = {
+  QB:    { SPD: 0.80, ACC: 0.75, AGI: 0.75, COD: 0.55, JMP: 0.25, STR: 0.25, THP: 2.65 },
+  HB:    { SPD: 1.45, ACC: 1.40, AGI: 1.45, COD: 0.65, JMP: 0.60, STR: 0.45, THP: 0.0 },
+  FB:    { SPD: 1.15, ACC: 1.25, AGI: 0.85, COD: 0.40, JMP: 0.35, STR: 2.00, THP: 0.0 },
+  WR:    { SPD: 1.50, ACC: 1.50, AGI: 1.35, COD: 0.70, JMP: 0.70, STR: 0.25, THP: 0.0 },
+  TE:    { SPD: 1.35, ACC: 1.05, AGI: 1.15, COD: 0.55, JMP: 0.75, STR: 1.15, THP: 0.0 },
+  LT:    { SPD: 0.75, ACC: 0.85, AGI: 0.90, COD: 0.45, JMP: 0.45, STR: 2.60, THP: 0.0 },
+  LG:    { SPD: 0.55, ACC: 0.90, AGI: 1.05, COD: 0.45, JMP: 0.35, STR: 2.70, THP: 0.0 },
+  C:     { SPD: 0.60, ACC: 0.80, AGI: 0.85, COD: 0.45, JMP: 0.40, STR: 2.90, THP: 0.0 },
+  RG:    { SPD: 0.50, ACC: 0.95, AGI: 0.95, COD: 0.45, JMP: 0.35, STR: 2.80, THP: 0.0 },
+  RT:    { SPD: 0.65, ACC: 0.95, AGI: 0.75, COD: 0.45, JMP: 0.45, STR: 2.75, THP: 0.0 },
+  LEDGE: { SPD: 1.10, ACC: 1.55, AGI: 1.15, COD: 0.35, JMP: 0.25, STR: 1.60, THP: 0.0 },
+  REDGE: { SPD: 1.25, ACC: 1.50, AGI: 1.00, COD: 0.30, JMP: 0.25, STR: 1.70, THP: 0.0 },
+  DT:    { SPD: 0.65, ACC: 1.05, AGI: 0.85, COD: 0.25, JMP: 0.35, STR: 2.85, THP: 0.0 },
+  MIKE:  { SPD: 1.25, ACC: 1.45, AGI: 1.05, COD: 0.35, JMP: 0.55, STR: 1.35, THP: 0.0 },
+  SAM:   { SPD: 1.25, ACC: 1.50, AGI: 1.15, COD: 0.30, JMP: 0.55, STR: 1.25, THP: 0.0 },
+  WILL:  { SPD: 1.25, ACC: 1.50, AGI: 1.20, COD: 0.35, JMP: 0.50, STR: 1.20, THP: 0.0 },
+  CB:    { SPD: 1.65, ACC: 1.70, AGI: 1.45, COD: 0.65, JMP: 0.40, STR: 0.15, THP: 0.0 },
+  FS:    { SPD: 1.50, ACC: 1.50, AGI: 1.50, COD: 0.65, JMP: 0.55, STR: 0.30, THP: 0.0 },
+  SS:    { SPD: 1.35, ACC: 1.50, AGI: 1.40, COD: 0.60, JMP: 0.65, STR: 0.50, THP: 0.0 },
+  K:     { SPD: 0.80, ACC: 0.80, AGI: 0.80, COD: 0.80, JMP: 1.40, STR: 1.40, THP: 0.0 },
+  P:     { SPD: 0.80, ACC: 0.80, AGI: 0.80, COD: 0.80, JMP: 1.40, STR: 1.40, THP: 0.0 },
+};
+
+export const UNIFORM_PHYSICAL_WEIGHTS: PhysicalWeightProfile = {
+  SPD: 1,
+  ACC: 1,
+  AGI: 1,
+  COD: 1,
+  JMP: 1,
+  STR: 1,
+  THP: 1,
+};
+
+export function getEffectivePhysicalWeights(
+  pos: Position,
+  settings: FormulaSettings
+): PhysicalWeightProfile {
+  if (settings.usePositionPhysicalWeights === false) {
+    return UNIFORM_PHYSICAL_WEIGHTS;
+  }
+  return settings.physicalWeights?.[pos] ?? DEFAULT_PHYSICAL_WEIGHTS[pos] ?? UNIFORM_PHYSICAL_WEIGHTS;
+}
+
 export function createDefaultSettings(): FormulaSettings {
   return {
     awrBoost: 1.0,
     eliteStart: 90,
     eliteLinear: 15,
     eliteAccel: 1,
+    usePositionPhysicalWeights: true,
     tierCutoffs: {
       elite: 89,
       starter: 75,
@@ -262,6 +309,7 @@ export function createDefaultSettings(): FormulaSettings {
     },
     posBonuses: { ...DEFAULT_POS_BONUSES },
     skillWeights: JSON.parse(JSON.stringify(DEFAULT_SKILL_WEIGHTS)),
+    physicalWeights: JSON.parse(JSON.stringify(DEFAULT_PHYSICAL_WEIGHTS)),
   };
 }
 
@@ -402,13 +450,19 @@ export function computeRawBreakdown(
   const weightPts = prospect.weight ? Math.round(prospect.weight / 3.5) : 0;
   const roundPts = prospect.round ? (ROUND_POINTS[prospect.round] ?? -75) : -75;
 
-  const physTiersPts =
-    (PHYS_TIER_POINTS[prospect.accTier] ?? -75) +
-    (PHYS_TIER_POINTS[prospect.agiTier] ?? -75) +
-    (PHYS_TIER_POINTS[prospect.codTier] ?? -75) +
-    (PHYS_TIER_POINTS[prospect.jmpTier] ?? -75) +
-    (PHYS_TIER_POINTS[prospect.spdTier] ?? -75) +
-    (PHYS_TIER_POINTS[prospect.strTier] ?? -75);
+  const isWeightedPhys = settings.usePositionPhysicalWeights !== false;
+  const pw = getEffectivePhysicalWeights(prospect.pos, settings);
+
+  const physTiersPts = Number(
+    (
+      (PHYS_TIER_POINTS[prospect.accTier] ?? -75) * pw.ACC +
+      (PHYS_TIER_POINTS[prospect.agiTier] ?? -75) * pw.AGI +
+      (PHYS_TIER_POINTS[prospect.codTier] ?? -75) * pw.COD +
+      (PHYS_TIER_POINTS[prospect.jmpTier] ?? -75) * pw.JMP +
+      (PHYS_TIER_POINTS[prospect.spdTier] ?? -75) * pw.SPD +
+      (PHYS_TIER_POINTS[prospect.strTier] ?? -75) * pw.STR
+    ).toFixed(1)
+  );
 
   const estSpd =
     prospect.forty && prospect.forty > 0
@@ -434,8 +488,20 @@ export function computeRawBreakdown(
 
   const estJmp = estimateVertRating(prospect.vert);
 
-  const combineBasePts = estSpd + estStr + estAcc + estAgi + estJmp;
-  const eliteCurveBonusPts = (agCurved - estSpd) + (aiCurved - estStr);
+  const combineBasePts = Number(
+    (
+      estSpd * pw.SPD +
+      estStr * pw.STR +
+      estAcc * pw.ACC +
+      estAgi * pw.AGI +
+      estJmp * pw.JMP
+    ).toFixed(1)
+  );
+
+  const spdCurveMult = isWeightedPhys ? Math.min(1.15, pw.SPD) : 1.0;
+  const strCurveMult = isWeightedPhys ? Math.min(1.15, pw.STR) : 1.0;
+  const eliteCurveBonusPts =
+    (agCurved - estSpd) * spdCurveMult + (aiCurved - estStr) * strCurveMult;
 
   const posWeights = settings.skillWeights[prospect.pos] ?? DEFAULT_SKILL_WEIGHTS[prospect.pos] ?? [];
   let skillsWeightedPts = 0;
@@ -463,9 +529,17 @@ export function computeRawBreakdown(
   skillsWeightedPts += extraPts;
 
   const isQb = prospect.pos === 'QB';
+  const thpMidMap: Record<string, number> = {
+    Elite: 96.5, Great: 92.5, Good: 90.5, Solid: 88, Decent: 85, Marginal: 82, Poor: 78,
+  };
   const thpBase = THP_TIER_POINTS[prospect.thpTier] ?? -75;
   const thpBonus = calcThpEliteBonus(prospect.thpTier, settings);
-  const qbThpPts = isQb ? thpBase + thpBonus : 0;
+  const thpMid = thpMidMap[prospect.thpTier] ?? 0;
+  const qbThpPts = isQb
+    ? isWeightedPhys
+      ? thpBase * pw.THP + thpMid * Math.max(0, pw.THP - 1.0) + thpBonus * 1.15
+      : thpBase + thpBonus
+    : 0;
 
   const divisor = isQb ? 220 : 210;
   const posBonus = settings.posBonuses[prospect.pos] ?? DEFAULT_POS_BONUSES[prospect.pos] ?? 0;
@@ -627,32 +701,185 @@ export function scoreProspectList(
   });
 }
 
+type CompTuple = [
+  string, // 0 name
+  number, // 1 class number (1..10)
+  Position, // 2 pos
+  number, // 3 age
+  number, // 4 heightIn
+  number, // 5 weight
+  ProjectedRound, // 6 round
+  number, // 7 spd
+  number, // 8 acc
+  number, // 9 agi
+  number, // 10 cod
+  number, // 11 jmp
+  number, // 12 str
+  number, // 13 thp (QB)
+  string, // 14 skills string (e.g. "ABBBCCB")
+  number, // 15 grade
+  number, // 16 trueOvr
+];
+
+let cachedM27Comps: HistoricalComp[] | null = null;
+
+function getM27ResearchComps(): HistoricalComp[] {
+  if (cachedM27Comps) return cachedM27Comps;
+  const tuples = ((benchmarksData as unknown as { compTuples?: CompTuple[] }).compTuples ?? []);
+  cachedM27Comps = tuples.map((t) => {
+    const htIn = t[4];
+    const spd = t[7];
+    const str = t[12];
+    const skills = t[14].split('').map((ch) => (ch === 'A' || ch === 'B' || ch === 'C' || ch === 'D' || ch === 'F' ? ch : '')) as SkillLetter[];
+    return {
+      name: t[0],
+      classTag: `M27 Class #${String(t[1]).padStart(2, '0')}`,
+      pos: t[2],
+      age: t[3],
+      height: `${Math.floor(htIn / 12)}'${htIn % 12}"`,
+      heightIn: htIn,
+      weight: t[5],
+      round: t[6],
+      spd,
+      acc: t[8],
+      agi: t[9],
+      cod: t[10],
+      jmp: t[11],
+      str,
+      thp: t[13],
+      forty: Number((4.2 + (100 - spd) * 0.03).toFixed(2)),
+      bench: Math.max(8, Math.min(45, str - 54)),
+      skills,
+      grade: t[15],
+      trueOvr: t[16],
+      source: 'M27 Research',
+    };
+  });
+  return cachedM27Comps;
+}
+
+function parseHeightInches(ht: string, fallback = 73): number {
+  const m = ht.match(/(\d+)\s*'\s*(\d+)/);
+  if (!m) return fallback;
+  return Number(m[1]) * 12 + Number(m[2]);
+}
+
+function estimateThpFromTier(tier: PhysicalTier): number {
+  const map: Record<string, number> = {
+    Elite: 96,
+    Great: 93,
+    Good: 90,
+    Solid: 88,
+    Decent: 85,
+    Marginal: 82,
+    Poor: 78,
+  };
+  return map[tier] ?? 0;
+}
+
 export function findSimilarHistoricalComps(
   prospect: ScoredProspect,
+  settings: FormulaSettings,
+  savedClasses: DraftClassDoc[] = [],
+  activeClassId?: string,
   limit = 4
 ): HistoricalComp[] {
-  const allComps = benchmarksData.historicalComps as HistoricalComp[];
-  const samePos = allComps.filter((c) => c.pos === prospect.pos);
-  const pool = samePos.length > 0 ? samePos : allComps;
+  const researchPool = getM27ResearchComps().filter((c) => c.pos === prospect.pos);
+
+  // Merge logged post-draft prospects from the user's own saved franchise classes
+  const userComps: HistoricalComp[] = [];
+  for (const cls of savedClasses) {
+    if (cls.id === activeClassId) continue;
+    const loggedSamePos = cls.prospects.filter(
+      (p) => p.pos === prospect.pos && typeof p.postDraftOvr === 'number' && p.postDraftOvr > 0
+    );
+    if (loggedSamePos.length === 0) continue;
+    const scoredClass = scoreProspectList(cls.prospects, cls.settings);
+    for (const sp of scoredClass) {
+      if (sp.pos !== prospect.pos || typeof sp.postDraftOvr !== 'number' || sp.postDraftOvr <= 0) continue;
+      if (sp.name.toLowerCase() === prospect.name.toLowerCase()) continue;
+      const htIn = sp.heightIn ?? parseHeightInches(sp.height);
+      userComps.push({
+        name: sp.name,
+        classTag: cls.name.slice(0, 24),
+        pos: sp.pos,
+        age: sp.age,
+        height: sp.height,
+        heightIn: htIn,
+        weight: sp.weight,
+        round: sp.round,
+        spd: sp.breakdown.estSpd,
+        acc: sp.breakdown.estAcc,
+        agi: sp.breakdown.estAgi,
+        cod: 75,
+        jmp: sp.breakdown.estJmp,
+        str: sp.breakdown.estStr,
+        thp: sp.pos === 'QB' ? estimateThpFromTier(sp.thpTier) : 0,
+        forty: sp.forty ?? 4.6,
+        bench: sp.bench ?? 18,
+        skills: sp.skills,
+        grade: sp.breakdown.grade,
+        trueOvr: sp.postDraftOvr,
+        source: 'Your Franchise',
+      });
+    }
+  }
+
+  const pool = [...userComps, ...researchPool];
+  if (pool.length === 0) return [];
+
+  const pw = getEffectivePhysicalWeights(prospect.pos, settings);
+  const sw = settings.skillWeights[prospect.pos] ?? DEFAULT_SKILL_WEIGHTS[prospect.pos] ?? [];
+  const pHt = prospect.heightIn ?? parseHeightInches(prospect.height);
+  const pThp = prospect.pos === 'QB' ? estimateThpFromTier(prospect.thpTier) : 0;
 
   const letterNum = (l: SkillLetter | string | undefined) =>
     l === 'A' ? 5 : l === 'B' ? 4 : l === 'C' ? 3 : l === 'D' ? 2 : l === 'F' ? 1 : 3;
 
   const scored = pool.map((comp) => {
-    const spdDiff = prospect.breakdown.estSpd ? Math.abs(prospect.breakdown.estSpd - comp.spd) / 15 : 0.4;
-    const strDiff = prospect.breakdown.estStr ? Math.abs(prospect.breakdown.estStr - comp.str) / 18 : 0.4;
-    const accDiff = prospect.breakdown.estAcc ? Math.abs(prospect.breakdown.estAcc - comp.acc) / 15 : 0.4;
-    const wtDiff = prospect.weight ? Math.abs(prospect.weight - comp.weight) / 35 : 0.3;
-    const gradeDiff = Math.abs(prospect.breakdown.grade - comp.grade) / 20;
+    // 1. Position-weighted physical distance (48% of total match)
+    let physNum = 0;
+    let physDen = 0;
+    const addPhys = (weight: number, pVal: number, cVal: number, scale: number) => {
+      if (weight <= 0 || pVal <= 0 || cVal <= 0) return;
+      physNum += weight * Math.min(1.5, Math.abs(pVal - cVal) / scale);
+      physDen += weight;
+    };
 
-    let skillDiff = 0;
-    for (let i = 0; i < 5; i++) {
-      skillDiff += Math.abs(letterNum(prospect.skills[i]) - letterNum(comp.skills[i])) / 4;
+    addPhys(pw.SPD, prospect.breakdown.estSpd, comp.spd, 12);
+    addPhys(pw.ACC, prospect.breakdown.estAcc, comp.acc, 12);
+    addPhys(pw.AGI, prospect.breakdown.estAgi, comp.agi, 12);
+    addPhys(pw.JMP, prospect.breakdown.estJmp, comp.jmp, 15);
+    addPhys(pw.STR, prospect.breakdown.estStr, comp.str, 14);
+    if (prospect.pos === 'QB' && pThp > 0 && comp.thp > 0) {
+      addPhys(pw.THP, pThp, comp.thp, 10);
     }
-    skillDiff /= 5;
+    const physDist = physDen > 0 ? physNum / physDen : 0.35;
 
-    const dist = spdDiff * 0.25 + strDiff * 0.15 + accDiff * 0.12 + wtDiff * 0.1 + gradeDiff * 0.2 + skillDiff * 0.18;
-    const similarity = Math.max(58, Math.min(99, Math.round((1 - Math.min(dist, 0.9)) * 100)));
+    // 2. Position-weighted skill letter distance across all 7 skills (26% of total match)
+    let skNum = 0;
+    let skDen = 0;
+    for (let i = 0; i < sw.length; i++) {
+      const w = sw[i].weight;
+      if (w <= 0) continue;
+      const pL = prospect.skills?.[i];
+      const cL = comp.skills?.[i];
+      if (!pL || !cL) continue;
+      skNum += w * (Math.abs(letterNum(pL) - letterNum(cL)) / 4);
+      skDen += w;
+    }
+    const skillDist = skDen > 0 ? skNum / skDen : 0.3;
+
+    // 3. Size (height + weight, 10% of total match)
+    const htDiff = Math.min(1.2, Math.abs(pHt - comp.heightIn) / 5);
+    const wtDiff = prospect.weight ? Math.min(1.2, Math.abs(prospect.weight - comp.weight) / 30) : 0.25;
+    const sizeDist = htDiff * 0.45 + wtDiff * 0.55;
+
+    // 4. Overall Scout Grade closeness (16% of total match)
+    const gradeDist = Math.min(1.3, Math.abs(prospect.breakdown.grade - comp.grade) / 18);
+
+    const totalDist = physDist * 0.48 + skillDist * 0.26 + sizeDist * 0.1 + gradeDist * 0.16;
+    const similarity = Math.max(58, Math.min(99, Math.round((1 - Math.min(totalDist, 0.85)) * 100)));
     return { ...comp, similarity };
   });
 

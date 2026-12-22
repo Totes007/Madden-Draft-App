@@ -43,7 +43,7 @@
         },
         "settings": {
           "type": "object",
-          "description": "Scoring formula settings, elite curve parameters, tier thresholds, and optional weight overrides"
+          "description": "Scoring formula settings, elite curve parameters, tier thresholds, position bonuses, skill weights, and optional per-position physicalWeights & usePositionPhysicalWeights"
         },
         "createdAt": {
           "type": "string",

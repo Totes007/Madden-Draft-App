@@ -786,6 +786,9 @@ export default function App() {
 
       <ProspectDrawer
         prospect={selectedProspect}
+        settings={displaySettings}
+        savedClasses={savedClasses}
+        activeClassId={activeClass.id}
         readOnly={readOnly}
         onClose={() => setSelectedProspectId(null)}
         onSetDraftStatus={(id, st) => handleSetDraftStatus(id, st)}
